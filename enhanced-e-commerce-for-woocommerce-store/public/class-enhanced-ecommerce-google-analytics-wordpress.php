@@ -440,14 +440,13 @@ class Con_GTM_WP_Tracking extends Con_Settings
       $dataLayer["cov_ga4_measurment_id"] = esc_js($this->gm_id);
     }
 
-    if ($this->remarketing_snippet_id != "") {
-      $dataLayer["cov_remarketing"] = "1";
-      $dataLayer["cov_remarketing_conversion_id"] = esc_js($this->remarketing_snippet_id);
-    }
-
-    if ($this->gads_remarketing_id != "") {
-      $dataLayer["cov_remarketing"] = "1";
-      $dataLayer["cov_remarketing_conversion_id"] = esc_js($this->gads_remarketing_id);
+    $conv_remarketing_on = ($this->remarketing_tags === '1' || $this->dynamic_remarketing_tags === '1');
+    if ($conv_remarketing_on) {
+      $remarketing_id = $this->gads_remarketing_id !== '' ? $this->gads_remarketing_id : $this->remarketing_snippet_id;
+      if ($remarketing_id !== '') {
+        $dataLayer["cov_remarketing"] = "1";
+        $dataLayer["cov_remarketing_conversion_id"] = esc_js($remarketing_id);
+      }
     }
 
 
@@ -521,6 +520,9 @@ class Con_GTM_WP_Tracking extends Con_Settings
 
     if ($this->hotjar_pixel_id != "") {
       $dataLayer["cov_hotjar_pixel_id"] = esc_js($this->hotjar_pixel_id);
+    }
+    if ($this->openai_pixel_id != "") {
+      $dataLayer["cov_openai_pixel_id"] = esc_js($this->openai_pixel_id);
     }
     if ($this->crazyegg_pixel_id != "") {
       $dataLayer["cov_crazyegg_pixel_id"] = esc_js($this->crazyegg_pixel_id);

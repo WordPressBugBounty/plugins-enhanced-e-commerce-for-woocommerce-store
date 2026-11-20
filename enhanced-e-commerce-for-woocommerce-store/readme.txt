@@ -5,21 +5,21 @@ Plugin URI: https://wordpress.org/plugins/enhanced-e-commerce-for-woocommerce-st
 Tags: Google Analytics, Google Ads, Facebook Pixel, Conversion Tracking, Woocommerce
 Author: Conversios
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 7.2.27
-Version: 7.2.27
+Stable tag: 7.2.28
+Version: 7.2.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 
-GA4, Google Ads & Meta Pixel conversion tracking plus product feed sync for WooCommerce. Server-side tracking (CAPI) and reports in one plugin.
+GA4, Google Ads, Meta & OpenAI conversion tracking plus product feed sync for WooCommerce.
 
 == Description ==
 
-Conversios is an all-in-one conversion tracking and product feed plugin for WooCommerce. It tracks purchases and the full shopping journey in **Google Analytics 4 (GA4)**, **Google Ads**, **Microsoft Ads**, **Meta (Facebook & Instagram)**, **TikTok**, and **Snapchat**, and syncs your product feed to **4 channels** — Google Merchant Center, Microsoft Merchant Center, Meta Catalog, and TikTok Catalog — from a single dashboard.
+Conversios is an all-in-one conversion tracking and product feed plugin for WooCommerce. It tracks purchases and the full shopping journey in **Google Analytics 4 (GA4)**, **Google Ads**, **Microsoft Ads**, **Meta (Facebook & Instagram)**, **TikTok**, **Snapchat**, and **OpenAI (ChatGPT ads)**, and syncs your product feed to **4 channels** — Google Merchant Center, Microsoft Merchant Center, Meta Catalog, and TikTok Catalog — from a single dashboard.
 
-Instead of running separate plugins for pixels, Conversion API (CAPI) events, product feeds, and reporting, Conversios replaces them with one no-code setup that takes about **15 minutes**. It tracks **15+ GA4 ecommerce and engagement events**, includes **free TikTok Pixel purchase conversion tracking**, is **trusted by 60,000+ stores**, and is fully compatible with WooCommerce **HPOS (High-Performance Order Storage)**.
+Instead of running separate plugins for pixels, Conversion API (CAPI) events, product feeds, and reporting, Conversios replaces them with one no-code setup that takes about **15 minutes**. It tracks **15+ GA4 ecommerce and engagement events**, includes **free Google Ads conversion tracking**, **free Meta Pixel**, and **free OpenAI (ChatGPT) conversion tracking**, is **trusted by 60,000+ stores**, and is fully compatible with WooCommerce **HPOS (High-Performance Order Storage)**.
 
 **Universal Commerce Protocol (UCP)** [(Pro)](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme) makes your WooCommerce products discoverable and purchasable inside **Google Gemini** shopping experiences, synced through Google Merchant Center with server-side purchase tracking. (Requires an approved Google Merchant Center account.)
 
@@ -50,13 +50,16 @@ Conversios fixes this by unifying pixel tracking, server-side tracking, product 
 
 = GA4 Tracking for WooCommerce (Free) =
 
-Conversios connects Google Analytics 4 to WooCommerce and tracks 15+ ecommerce and engagement events automatically — purchase, refund, add to cart, checkout steps, product views, plus scroll depth, form submissions, sign-ups, logins, and file downloads. No code, no Google Tag Manager expertise needed (though you can use your own GTM container if you prefer).
+Conversios connects Google Analytics 4 to WooCommerce and tracks 15+ ecommerce and engagement events automatically — purchase, refund, add to cart, checkout steps, product views, plus scroll depth, form submissions, sign-ups, logins, and file downloads. No code, no Google Tag Manager expertise needed (though you can use your own GTM container (Pro) if you prefer).
 
-= Google Ads & Microsoft Ads Conversion Tracking =
+= Google Ads, Microsoft Ads & OpenAI Conversion Tracking (Free) =
 
-* **Google Ads remarketing tag** to build audiences [(Pro)](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)
-* **Google Ads purchase conversion tracking** with **Enhanced Conversions** [(Pro)](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)
-* **Google Ads Dynamic Remarketing** for personalized product ads [(Pro)](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)
+All three are now included free:
+
+* **Google Ads conversion tracking** — purchase conversions with **Enhanced Conversions** **(Free)**
+* **Google Ads remarketing tag** to build audiences **(Free)**
+* **Google Ads Dynamic Remarketing** for personalized product ads **(Free)**
+* **OpenAI (ChatGPT) conversion tracking** — attribute WooCommerce purchases to your OpenAI/ChatGPT ads **(Free)**
 * **Microsoft UET** (Universal Event Tracking) for Microsoft Ads reporting and remarketing **(Free)**
 * **Microsoft Ads purchase conversion tracking** — included **(Free)**, rare in this category
 
@@ -67,14 +70,14 @@ Conversios connects Google Analytics 4 to WooCommerce and tracks 15+ ecommerce a
 * **TikTok Pixel** with automated setup, ecommerce events, and purchase conversion tracking **(Free)**
 * **TikTok Conversions API (CAPI)** for server-side event accuracy [(Pro)](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)
 * **Snapchat Pixel** for ad tracking and audience building **(Free)**
-* **Snapchat Conversions API (CAPI)** for server-side event accuracy [(Pro)](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)(https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)
+* **Snapchat Conversions API (CAPI)** for server-side event accuracy [(Pro)](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)
 * **Pinterest Tag**, **LinkedIn Insight Tag**, **X (Twitter) Pixel** **(Free)**
 
-In total, Conversios offers **12+ pixel and marketing tool integrations** in one plugin.
+In total, Conversios offers **12+ pixel and marketing tool integrations** in one plugin — including Google Ads and OpenAI conversion tracking at no cost.
 
 = Server-Side Tracking (Pro) =
 
-Server-side tracking sends conversion events from your server instead of the visitor's browser, so purchases are still recorded when browser tracking is blocked. Conversios server-side tracking improves accuracy on **Safari and iOS** and on **ad-blocked traffic**, and supports GA4 server events, Google Ads Enhanced Conversions, Meta CAPI, TikTok CAPI, and Snapchat CAPI. The **Order Recovery Engine** then recovers conversions that were still missed.
+Server-side tracking sends conversion events from your server instead of the visitor's browser, so purchases are still recorded when browser tracking is blocked. Conversios server-side tracking improves accuracy on **Safari and iOS** and on **ad-blocked traffic**, and supports GA4 server events, Google Ads Enhanced Conversions, Meta CAPI, TikTok CAPI, Snapchat CAPI, and OpenAI CAPI. The **Order Recovery Engine** then recovers conversions that were still missed.
 [See Pro plans](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)
 
 = WooCommerce Product Feed for Google Shopping and More (Free) =
@@ -103,8 +106,6 @@ Stop checking GA4, Google Ads, Meta, and WooCommerce separately. Conversios cent
 * **Microsoft Clarity** for session recordings and heatmaps
 * **Hotjar** for session replays, heatmaps, and feedback polls
 * **Crazy Egg** for heatmaps and scrollmaps
-
-Full feature list: [Conversios features](https://www.conversios.io/docs/woocommerce/all-in-one-plugin/features/?utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme)
 
 = Supported Payment Methods =
 
@@ -170,7 +171,7 @@ Get started in about **15 minutes** with a no-code setup wizard. One plugin repl
 
 Need help with setup, event validation, custom cart/checkout, payment gateways, or Consent Mode? Email info@conversios.io or chat on [WhatsApp](https://wa.me/917284854854).
 
-Step-by-step guides: [Setup Documentation](https://www.conversios.io/docs-category/wpaio/)
+Step-by-step guides: [Setup Documentation](https://www.conversios.io/docs-category/aio-free/)
 
 Check whether tracking is working on your site with our free tool:
 **[Website Tracking Checker Tool](https://www.conversios.io/website-tracking-checker-tool/)**
@@ -201,16 +202,16 @@ Conversios is compatible with the following major plugins and setups:
 2. Activate the plugin from the "Plugins" menu in WordPress.
 3. Set up Pixel & Analytics Integrations (WordPress Admin → Conversios → Pixel Integrations):
     * **Google Analytics 4 (GA4):** Add your GA4 Measurement ID to enable WooCommerce event tracking.
-    * **Google Ads (Pro):** Enable the remarketing tag and add your Conversion ID and Conversion Label for purchase conversions. Enhanced conversions are optional.
+    * **Google Ads (Free):** Enable the remarketing tag and add your Conversion ID and Conversion Label for purchase conversions. Enhanced conversions are optional.
     * **Microsoft Ads:** Add your Microsoft UET Tag and configure the Purchase conversion goal/ID.
     * **TikTok:** Connect your TikTok account and the pixel is set up automatically — ecommerce events and purchase conversions start tracking without manual configuration (Free).
-4. Set up other integrations if needed: **Meta (Facebook) Pixel**, **Snapchat Pixel**, **Pinterest Tag**, **LinkedIn Insight Tag**, **X (Twitter) Pixel**, **Microsoft Clarity**, **Hotjar**, **Crazy Egg**.
+4. Set up other integrations if needed: **Meta (Facebook) Pixel**, **OpenAI (ChatGPT)**, **Snapchat Pixel**, **Pinterest Tag**, **LinkedIn Insight Tag**, **X (Twitter) Pixel**, **Microsoft Clarity**, **Hotjar**, **Crazy Egg**.
 5. Sync your product feeds: connect **Google Merchant Center**, **Microsoft Merchant Center**, **Meta Catalog**, and **TikTok Catalog**.
 6. After setup, click **Finish Setup** in the onboarding wizard.
 7. View reports inside the plugin (Conversios → Analytics Reports): General Reports (GA4, Free), eCommerce Reports (GA4, Pro), Google Ads Reports (Pro), Meta (Facebook) Reports (Pro).
 8. Explore detailed setup guides:
     * [Google Analytics 4 Setup](https://www.conversios.io/docs-category/woocommerce/?utm_source=wpaioreadme&utm_medium=docs&utm_campaign=aioreadme)
-    * [Google Ads Conversions (Pro)](https://www.conversios.io/docs-category/gads/?utm_source=wpaioreadme&utm_medium=docs&utm_campaign=aioreadme)
+    * [Google Ads Conversions](https://www.conversios.io/docs-category/gads/?utm_source=wpaioreadme&utm_medium=docs&utm_campaign=aioreadme)
     * [Microsoft Ads Setup](https://www.conversios.io/docs/set-up-microsoft-advertising-with-conversios-plugin/?utm_source=wpaioreadme&utm_medium=docs&utm_campaign=aioreadme)
 9. For common troubleshooting, visit our [FAQ section](https://www.conversios.io/docs-category/woocommerce/?utm_source=wpaioreadme&utm_medium=docs&utm_campaign=aioreadme).
 10. Need help? Email info@conversios.io.
@@ -219,7 +220,7 @@ Conversios is compatible with the following major plugins and setups:
 
 = Is Conversios free? =
 
-Yes. The free plugin includes GA4 ecommerce tracking (15+ events), Microsoft Ads purchase conversion tracking, Meta Pixel, TikTok Pixel with purchase conversions, Pinterest/LinkedIn/X pixels, product feed sync to 4 channels, GA4 general reports, and Consent Mode v2. Pro adds Google Ads tracking (remarketing, purchase conversions, Dynamic Remarketing), server-side tracking (CAPI), advanced reports, and more — see [pricing](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme).
+Yes. The free plugin includes GA4 ecommerce tracking (15+ events), Google Ads conversion tracking (purchase conversions, remarketing, and Dynamic Remarketing), OpenAI (ChatGPT) conversion tracking, Microsoft Ads purchase conversion tracking, Meta Pixel, TikTok Pixel with purchase conversions, Pinterest/LinkedIn/X pixels, product feed sync to 4 channels, GA4 general reports, and Consent Mode v2. Pro adds server-side tracking (CAPI), advanced reports, and more — see [pricing](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme).
 
 = How do I set up GA4 tracking for WooCommerce? =
 
@@ -227,7 +228,11 @@ Install Conversios, add your GA4 Measurement ID in the setup wizard, and the plu
 
 = How do I set up Google Ads conversion tracking for WooCommerce? =
 
-Google Ads tracking in Conversios — remarketing tag, purchase conversions, and Enhanced Conversions — is available in [Pro](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme). Add your Conversion ID and Conversion Label in Conversios → Pixel Integrations and events fire automatically. Setup guide: [Google Ads Conversions](https://www.conversios.io/docs-category/gads/?utm_source=wpaioreadme&utm_medium=docs&utm_campaign=aioreadme).
+Google Ads tracking — remarketing tag, purchase conversions, and Enhanced Conversions — is now included **free**. Add your Conversion ID and Conversion Label in Conversios → Pixel Integrations and events fire automatically. 
+
+= What is OpenAI (ChatGPT) conversion tracking? =
+
+Conversios lets you track conversions from your **OpenAI (ChatGPT) ads** and attribute WooCommerce purchases to those campaigns — included free. OpenAI conversions are sent from the browser alongside your other pixels. For even more accuracy on ad-blocked traffic, OpenAI Conversions API (CAPI) server-side tracking is available in Pro.
 
 = How do I fix a revenue mismatch between GA4 and WooCommerce? =
 
@@ -247,19 +252,19 @@ Yes. Conversios integrates with Google Analytics 4 and automatically tracks **15
 
 = Can I use Conversios without writing code? =
 
-Yes. The plugin includes a **no-code setup wizard** to connect GA4, Google Ads, Microsoft Ads, Meta Pixel, TikTok Pixel, and other pixels in about 15 minutes.
+Yes. The plugin includes a **no-code setup wizard** to connect GA4, Google Ads, Microsoft Ads, Meta Pixel, TikTok Pixel, OpenAI, and other pixels in about 15 minutes.
 
 = Does Conversios support server-side tracking? =
 
-Yes, in the Pro version. Server-side tracking sends events from your server so conversions lost to iOS restrictions and ad blockers are recovered, improving attribution accuracy across GA4, Google Ads, Meta, TikTok, and Snapchat.
+Yes, in the Pro version. Server-side tracking sends events from your server so conversions lost to iOS restrictions and ad blockers are recovered, improving attribution accuracy across GA4, Google Ads, Meta, TikTok, Snapchat, and OpenAI.
 
 = Is Google Ads remarketing included in Free? =
 
-No. The Google Ads remarketing tag, purchase conversion tracking, and Dynamic Remarketing are available in [Pro](https://www.conversios.io/pricing/?plugin_name=aio&utm_source=wpaioreadme&utm_medium=profeature&utm_campaign=wpaioreadme). The free plugin includes Microsoft Ads purchase conversions, TikTok Pixel purchase conversions, Meta Pixel, and GA4 ecommerce tracking.
+Yes. The Google Ads remarketing tag, purchase conversion tracking, and Dynamic Remarketing are now all included **free**.
 
 = Does Conversios support Google Ads Dynamic Remarketing? =
 
-Yes, in the Pro version. The plugin sends the product identifiers and page types required to show personalized product ads on the Google Display Network. A connected Google Merchant Center feed is recommended.
+Yes, and it is now included free. The plugin sends the product identifiers and page types required to show personalized product ads on the Google Display Network. A connected Google Merchant Center feed is recommended.
 
 = Is Microsoft Ads purchase conversion tracking included in Free? =
 
@@ -279,7 +284,7 @@ Confirm the Conversion ID and Label (Google Ads) or Pixel ID (Meta). Check for c
 
 = Can I use my own Google Tag Manager (GTM) container? =
 
-Yes. You can use your own GTM container or the pre-configured options provided by Conversios.
+Yes. You can use your own GTM container in Pro Version or the pre-configured options provided by Conversios which is available in Free and Pro Both.
 
 = Is Conversios compatible with Consent Mode v2? =
 
@@ -325,10 +330,6 @@ Yes. An approved Google Merchant Center account is required, as product data is 
 
 Order Recovery Engine is a Pro feature that recovers untracked conversions in Google Analytics, Google Ads, and Meta, closing reporting gaps between WooCommerce backend data and ad platform reports.
 
-= Can I customize which events are tracked? =
-
-Yes. You can enable or disable GA4, Ads, and Meta events in settings. Pro adds advanced controls and custom mappings.
-
 = Will server-side tracking work on Safari and iOS browsers? =
 
 Yes. Server-side tracking maintains measurement on Safari, iOS, and ad-blocked browsers by sending server events.
@@ -355,6 +356,13 @@ Open a support thread on WordPress.org or email info@conversios.io.
 6. Product Feed screen showing channel connections for Google Merchant Center, Microsoft Merchant Center, Meta Catalog, and TikTok Catalog.
 
 == Changelog ==
+= Conversios 7.2.28 =
+November 20, 2026
+
+* Google Ads Conversion Tracking: Added Google Ads Purchase conversion tracking with Enhanced Conversions support, along with Add to Cart and Begin Checkout event tracking.
+* Google Ads remarketing tag is now Free
+* Google Ads Dynamic Remarketing: Implemented Dynamic Remarketing conversion tracking to capture product interactions and support personalized ad targeting.
+* OpenAI Event Tracking: Added OpenAI event tracking with support for key eCommerce events, including Page View, Contents View, Items Added, Checkout Started and Order Created.
 
 = Conversios 7.2.27 =
 September 30, 2026

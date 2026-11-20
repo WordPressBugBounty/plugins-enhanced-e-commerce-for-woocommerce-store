@@ -602,6 +602,44 @@ class TVC_Admin_Helper
       return $this->currentCustomerId = (isset($ee_options_settings['google_ads_id'])) ? $ee_options_settings['google_ads_id'] : "";
     }
   }
+
+  /**
+   * Fetch Google Ads remarketing snippet and store AW- id for begin_datalayer.
+   */
+  public function update_remarketing_snippets()
+  {
+    $customer_id = $this->get_currentCustomerId();
+    if ($customer_id === '') {
+      return;
+    }
+    $rs = $this->customApiObj->get_remarketing_snippets($customer_id);
+    $remarketing_snippets = array();
+    $snippet_id = '';
+    if (is_object($rs) && isset($rs->error) && $rs->error === false && isset($rs->data)) {
+      $rs_data = $rs->data;
+      $snippets = '';
+      if (is_object($rs_data)) {
+        $snippets = isset($rs_data->snippets) ? $rs_data->snippets : '';
+        $snippet_id = isset($rs_data->id) ? sanitize_text_field($rs_data->id) : '';
+      } elseif (is_array($rs_data)) {
+        $snippets = isset($rs_data['snippets']) ? $rs_data['snippets'] : '';
+        $snippet_id = isset($rs_data['id']) ? sanitize_text_field($rs_data['id']) : '';
+      }
+      if ($snippets !== '' && $snippet_id !== '') {
+        $remarketing_snippets['snippets'] = base64_encode($snippets);
+        $remarketing_snippets['id'] = $snippet_id;
+      }
+    }
+    update_option('ee_remarketing_snippets', serialize($remarketing_snippets));
+    if ($snippet_id !== '') {
+      $ee_options = maybe_unserialize(get_option('ee_options'));
+      if (!is_array($ee_options)) {
+        $ee_options = array();
+      }
+      $ee_options['gads_remarketing_id'] = $snippet_id;
+      update_option('ee_options', serialize($ee_options));
+    }
+  }
   public function add_spinner_html()
   {
     $spinner_gif = ENHANCAD_PLUGIN_URL . '/admin/images/ajax-loader.gif';
@@ -1508,5 +1546,47 @@ class TVC_Admin_Helper
     }
     remove_all_filters('option_siteurl');
     return get_option('siteurl');
+  }
+
+  /**
+   * Parse send_to (AW-id/label) from a Google Ads conversion tag snippet.
+   *
+   * @param string $con_string Tag snippet HTML/JS.
+   * @return string
+   */
+  public function get_conversion_label($con_string)
+  {
+    if (is_array($con_string) || is_object($con_string)) {
+      $con_string = wp_json_encode($con_string);
+    }
+    $con_string = (string) $con_string;
+    if (preg_match('/AW-\d+\/[A-Za-z0-9_-]+/', $con_string, $send_to_match)) {
+      $found = sanitize_text_field($send_to_match[0]);
+      if (preg_match('/currency[\'":\s]+([A-Z]{3})/', $con_string, $currency_match)) {
+        update_option('conv_gads_currency', sanitize_text_field($currency_match[1]));
+      }
+      return $found;
+    }
+    $con_string = trim(preg_replace('/\s\s+/', '', $con_string));
+    $con_string = str_replace(' ', '', $con_string);
+    $con_string = str_replace("'", '', $con_string);
+    $con_string = str_replace('return false;', '', $con_string);
+    $con_string = str_replace('event,conversion,{', ',event:conversion,', $con_string);
+    $con_array = explode(',', $con_string);
+    if (!empty($con_array) && in_array('event:conversion', $con_array, true)) {
+      if (isset($con_array[4])) {
+        $con_val_array = explode(':', $con_array[4]);
+        if (in_array('currency', $con_val_array, true) && isset($con_val_array[1])) {
+          update_option('conv_gads_currency', sanitize_text_field($con_val_array[1]));
+        }
+      }
+      foreach ($con_array as $con_value) {
+        $con_val_array = explode(':', $con_value);
+        if (in_array('send_to', $con_val_array, true) && isset($con_val_array[1])) {
+          return sanitize_text_field($con_val_array[1]);
+        }
+      }
+    }
+    return '';
   }
 }

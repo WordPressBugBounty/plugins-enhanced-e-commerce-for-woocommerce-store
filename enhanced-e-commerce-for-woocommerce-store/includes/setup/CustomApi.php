@@ -3079,4 +3079,240 @@ class CustomApi
       return $e->getMessage();
     }
   }
+
+  /**
+   * List Google Ads accounts for the connected Google user.
+   *
+   * @param string $caller    Caller name for MW.
+   * @param array  $post_data Optional tvc_data from admin.
+   * @return object
+   */
+  public function getGoogleAdsAccountList($caller, $post_data = array())
+  {
+    $TVC_Admin_Helper = new TVC_Admin_Helper();
+    $google_detail = $TVC_Admin_Helper->get_ee_options_data();
+    try {
+      $url = $this->apiDomain . '/adwords/list-account-with-names';
+      $subscription_id = '';
+      if (isset($google_detail['setting']->id)) {
+        $subscription_id = $google_detail['setting']->id;
+      } elseif (!empty($post_data['subscription_id'])) {
+        $subscription_id = sanitize_text_field($post_data['subscription_id']);
+      }
+      $data = array(
+        'store_id' => $this->conv_get_store_id(),
+        'subscription_id' => sanitize_text_field($subscription_id),
+        'caller' => sanitize_text_field($caller),
+      );
+      if ($data['subscription_id'] === '' || $data['store_id'] === '') {
+        $return = new \stdClass();
+        $return->error = true;
+        $return->conv_param_error = 'Required parameters are missing.';
+        $return->status = 400;
+        return $return;
+      }
+      $args = array(
+        'timeout' => 300,
+        'headers' => array(
+          'Authorization' => 'Bearer MTIzNA==',
+          'Content-Type' => 'application/json',
+        ),
+        'body' => wp_json_encode($data),
+      );
+      $request = $this->middleware_request($url, $args, 'url');
+      $response_code = wp_remote_retrieve_response_code($request);
+      $response = json_decode(wp_remote_retrieve_body($request));
+      $return = new \stdClass();
+      if (isset($response->error) && $response->error == '') {
+        $return->status = $response_code;
+        $return->data = isset($response->data) ? $response->data : array();
+        $return->error = false;
+        return $return;
+      }
+      $return->error = true;
+      $return->data = isset($response->data) ? $response->data : '';
+      $return->status = $response_code;
+      $return->errors = isset($response->errors) ? wp_json_encode($response->errors) : '';
+      return $return;
+    } catch (Exception $e) {
+      $err = new \stdClass();
+      $err->error = true;
+      $err->errors = $e->getMessage();
+      $err->status = 500;
+      return $err;
+    }
+  }
+
+  /**
+   * Fetch conversion actions from Google Ads via middleware.
+   *
+   * @param string $customer_id         Google Ads customer id.
+   * @param string $conversion_category Event category.
+   * @param string $type                Conversion type.
+   * @param string $mcc_id              Optional MCC id.
+   * @return object
+   */
+  public function get_conversion_list($customer_id, $conversion_category = '', $type = '', $mcc_id = '')
+  {
+    try {
+      $store_id = $this->conv_get_store_id();
+      $subscription_id = $this->get_subscriptionId();
+      if ($customer_id === '' || $store_id === '') {
+        $return = new \stdClass();
+        $return->error = true;
+        $return->conv_param_error = 'Required parameters are missing.';
+        $return->status = 400;
+        return $return;
+      }
+      $url = $this->apiDomain . '/google-ads/conversion-list';
+      $data = array(
+        'customer_id' => sanitize_text_field($customer_id),
+        'conversionCategory' => sanitize_text_field($conversion_category),
+        'subscription_id' => sanitize_text_field($subscription_id),
+        'store_id' => $store_id,
+        'mcc_id' => sanitize_text_field($mcc_id),
+      );
+      if (!empty($type)) {
+        $data['type'] = sanitize_text_field($type);
+      }
+      $args = array(
+        'timeout' => 300,
+        'headers' => array(
+          'Authorization' => 'Bearer MTIzNA==',
+          'Content-Type' => 'application/json',
+        ),
+        'body' => wp_json_encode($data),
+      );
+      $request = $this->middleware_request($url, $args, 'url');
+      $response = json_decode(wp_remote_retrieve_body($request));
+      if (!is_object($response)) {
+        $return = new \stdClass();
+        $return->error = true;
+        $return->status = 500;
+        return $return;
+      }
+      if (isset($response->error) && $response->error == '') {
+        $response->error = false;
+      }
+      return $response;
+    } catch (Exception $e) {
+      $err = new \stdClass();
+      $err->error = true;
+      $err->errors = $e->getMessage();
+      $err->status = 500;
+      return $err;
+    }
+  }
+
+  /**
+   * Fetch Google Ads remarketing snippet for a customer id.
+   *
+   * @param string $customer_id Google Ads customer id.
+   * @return object
+   */
+  public function get_remarketing_snippets($customer_id)
+  {
+    try {
+      if ($customer_id === '') {
+        $return = new \stdClass();
+        $return->error = true;
+        $return->conv_param_error = 'Required parameters are missing.';
+        $return->status = 400;
+        return $return;
+      }
+      $url = $this->apiDomain . '/google-ads/remarketing-snippets';
+      $data = array(
+        'customer_id' => sanitize_text_field($customer_id),
+      );
+      $args = array(
+        'timeout' => 300,
+        'headers' => array(
+          'Authorization' => 'Bearer MTIzNA==',
+          'Content-Type' => 'application/json',
+        ),
+        'body' => wp_json_encode($data),
+      );
+      $request = $this->middleware_request($url, $args, 'url');
+      $response = json_decode(wp_remote_retrieve_body($request));
+      if (!is_object($response)) {
+        $return = new \stdClass();
+        $return->error = true;
+        $return->status = 500;
+        return $return;
+      }
+      if (isset($response->error) && $response->error == '') {
+        $response->error = false;
+      }
+      return $response;
+    } catch (Exception $e) {
+      $err = new \stdClass();
+      $err->error = true;
+      $err->errors = $e->getMessage();
+      $err->status = 500;
+      return $err;
+    }
+  }
+
+  /**
+   * Create a Google Ads conversion action via middleware.
+   *
+   * @param string $customer_id         Google Ads customer id.
+   * @param string $conversion_name     Action name.
+   * @param string $mcc_id              Optional MCC id.
+   * @param string $conversion_category Event category.
+   * @param string $type                Conversion type.
+   * @return object
+   */
+  public function conv_create_gads_conversion($customer_id, $conversion_name, $mcc_id = '', $conversion_category = '', $type = '')
+  {
+    try {
+      $store_id = $this->conv_get_store_id();
+      $subscription_id = $this->get_subscriptionId();
+      if ($customer_id === '' || $conversion_name === '' || $store_id === '') {
+        $return = new \stdClass();
+        $return->error = true;
+        $return->conv_param_error = 'Required parameters are missing.';
+        $return->status = 400;
+        return $return;
+      }
+      $url = $this->apiDomain . '/google-ads/create-conversion';
+      $data = array(
+        'customer_id' => sanitize_text_field($customer_id),
+        'name' => sanitize_text_field($conversion_name),
+        'subscription_id' => sanitize_text_field($subscription_id),
+        'conversionCategory' => sanitize_text_field($conversion_category),
+        'store_id' => $store_id,
+        'mcc_id' => sanitize_text_field($mcc_id),
+      );
+      if (!empty($type)) {
+        $data['type'] = sanitize_text_field($type);
+      }
+      $args = array(
+        'timeout' => 300,
+        'headers' => array(
+          'Authorization' => 'Bearer MTIzNA==',
+          'Content-Type' => 'application/json',
+        ),
+        'body' => wp_json_encode($data),
+      );
+      $request = $this->middleware_request($url, $args, 'url');
+      $response = json_decode(wp_remote_retrieve_body($request));
+      if (!is_object($response)) {
+        $return = new \stdClass();
+        $return->error = true;
+        $return->status = 500;
+        return $return;
+      }
+      if (isset($response->error) && $response->error == '') {
+        $response->error = false;
+      }
+      return $response;
+    } catch (Exception $e) {
+      $err = new \stdClass();
+      $err->error = true;
+      $err->errors = $e->getMessage();
+      $err->status = 500;
+      return $err;
+    }
+  }
 }

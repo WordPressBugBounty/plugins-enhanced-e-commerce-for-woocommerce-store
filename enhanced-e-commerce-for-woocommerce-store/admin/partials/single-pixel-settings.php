@@ -27,6 +27,10 @@ $pixel_settings_arr = array(
         "logo" => "/admin/images/logos/conv_bing_logo.png",
         "title" => "Microsoft Ads Pixel (Bing)",
     ),
+    "openaisettings" => array(
+        "logo" => "/admin/images/logos/conv_openai_logo.png",
+        "title" => "OpenAI / ChatGPT Pixel",
+    ),
     "bingclaritysettings" => array(
         "logo" => "/admin/images/logos/conv_clarity_logo.png",
         "title" => "Microsoft Clarity",
@@ -329,7 +333,7 @@ if ($subscriptionId != "") {
 
         // Client side pixel id validations
         jQuery(document).on("input",
-            "#fb_pixel_id, #twitter_ads_pixel_id, #pinterest_ads_pixel_id, #snapchat_ads_pixel_id, #hotjar_pixel_id, #crazyegg_pixel_id",
+            "#fb_pixel_id, #twitter_ads_pixel_id, #pinterest_ads_pixel_id, #snapchat_ads_pixel_id, #hotjar_pixel_id, #crazyegg_pixel_id, #openai_pixel_id",
             function() {
                 var ele_id = this.id;
                 var ele_val = jQuery(this).val();
@@ -341,6 +345,7 @@ if ($subscriptionId != "") {
                     snapchat_ads_pixel_id: new RegExp(/^[a-z0-9\-]*$/m),
                     hotjar_pixel_id: new RegExp(/^[0-9]{7,7}$/m),
                     crazyegg_pixel_id: new RegExp(/^[0-9]{8,8}$/m),
+                    openai_pixel_id: new RegExp(/^[A-Za-z0-9_-]{1,128}$/m),
                     msclarity_pixel_id: new RegExp(/^[a-z0-9]{10,10}$/m),
                 };
                 if (ele_val.match(regex_arr[ele_id]) || ele_val === "") {

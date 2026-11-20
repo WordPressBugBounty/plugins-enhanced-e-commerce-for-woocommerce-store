@@ -47,6 +47,11 @@ if (!class_exists('TVC_Ajax_File')) :
       add_action('wp_ajax_conv_create_tiktok_catalog', [$this, 'conv_create_tiktok_catalog']);
       add_action('wp_ajax_conv_create_microsoft_ads_conversion', [$this, 'conv_create_microsoft_ads_conversion']);
       add_action('wp_ajax_conv_save_microsoft_ads_conversion', [$this, 'savemicrosoftadsconversions']);
+      add_action('wp_ajax_list_googl_ads_account', array($this, 'list_googl_ads_account'));
+      add_action('wp_ajax_conv_get_conversion_list_gads', array($this, 'conv_get_conversion_list_gads'));
+      add_action('wp_ajax_conv_get_conversion_list_gads_bycat', array($this, 'conv_get_conversion_list_gads_bycat'));
+      add_action('wp_ajax_conv_create_gads_conversion', array($this, 'conv_create_gads_conversion'));
+      add_action('wp_ajax_conv_save_gads_conversion', array($this, 'conv_save_gads_conversion'));
       add_action('wp_ajax_get_fb_catalog_data', array($this, 'get_fb_catalog_data'));
       add_action('wp_ajax_get_analytics_account_list', array($this, 'get_analytics_account_list'));
       add_action('wp_ajax_get_analytics_web_properties', array($this, 'get_analytics_web_properties'));
@@ -108,6 +113,11 @@ if (!class_exists('TVC_Ajax_File')) :
         'conv_create_tiktok_catalog',
         'conv_create_microsoft_ads_conversion',
         'conv_save_microsoft_ads_conversion',
+        'list_googl_ads_account',
+        'conv_get_conversion_list_gads',
+        'conv_get_conversion_list_gads_bycat',
+        'conv_create_gads_conversion',
+        'conv_save_gads_conversion',
         'get_fb_catalog_data',
         'get_analytics_account_list',
         'get_analytics_web_properties',
@@ -177,6 +187,9 @@ if (!class_exists('TVC_Ajax_File')) :
         'gm_id',
         'ga_id',
         'google_ads_id',
+        'gads_conversions',
+        'remarketing_tags',
+        'dynamic_remarketing_tags',
         'google_merchant_id',
         'google_merchant_center_id',
         'conv_track_author',
@@ -210,6 +223,7 @@ if (!class_exists('TVC_Ajax_File')) :
         'twitter_ads_phone_click_event_id',
         'twitter_ads_address_click_event_id',
         'hotjar_pixel_id',
+        'openai_pixel_id',
         'crazyegg_pixel_id',
         'linkedin_insight_id',
         'net_revenue_setting',
@@ -293,6 +307,8 @@ if (!class_exists('TVC_Ajax_File')) :
         $key_name_arr["property_id"] = "ga_id";
         if (key_exists($key_name, $key_name_arr)) {
           $ee_options[$key_name_arr[$key_name]] = sanitize_text_field($conv_options_data);
+        } elseif ($key_name === 'remarketing_tags' || $key_name === 'dynamic_remarketing_tags') {
+          $ee_options[$key_name] = ((string) $conv_options_data === '1') ? '1' : '0';
         } else {
 
           if (is_array($conv_options_data)) {
@@ -488,9 +504,21 @@ if (!class_exists('TVC_Ajax_File')) :
         if (isset($_POST['conv_options_type']) && in_array("eeconvnotice", $_POST['conv_options_type'])) {
           $this->conv_save_eeconvnotice($post);
         }
+        $posted_options = (isset($_POST['conv_options_data']) && is_array($_POST['conv_options_data'])) ? $_POST['conv_options_data'] : array();
+        $remarketing_on = isset($posted_options['remarketing_tags']) && sanitize_text_field(wp_unslash($posted_options['remarketing_tags'])) === '1';
+        $dynamic_rm_on = isset($posted_options['dynamic_remarketing_tags']) && sanitize_text_field(wp_unslash($posted_options['dynamic_remarketing_tags'])) === '1';
+        if ($remarketing_on || $dynamic_rm_on) {
+          $TVC_Admin_Helper->update_remarketing_snippets();
+        }
         $caller = "conv_save_pixel_data";
         $TVC_Admin_Helper->update_app_status($caller);
         $TVC_Admin_Helper->update_subscription_details_api_to_db();
+        $return_rm_id = isset($_POST['conv_return_remarketing_id']) ? sanitize_text_field(wp_unslash($_POST['conv_return_remarketing_id'])) : '';
+        if ($return_rm_id === '1') {
+          $ee_saved = maybe_unserialize(get_option('ee_options'));
+          $saved_rm_id = (is_array($ee_saved) && !empty($ee_saved['gads_remarketing_id'])) ? $ee_saved['gads_remarketing_id'] : '';
+          wp_send_json_success(array('gads_remarketing_id' => $saved_rm_id));
+        }
         echo "1";
       } else {
         echo "0";
@@ -654,6 +682,226 @@ if (!class_exists('TVC_Ajax_File')) :
       } else {
         die('Security nonce not matched');
       }
+    }
+
+    /**
+     * Allowed Google Ads conversion categories (browser tracking).
+     *
+     * @return string[]
+     */
+    private function conv_gads_allowed_categories()
+    {
+      return array('PURCHASE', 'ADD_TO_CART', 'BEGIN_CHECKOUT', 'SUBMIT_LEAD_FORM');
+    }
+
+    /**
+     * Validate Google Ads send_to value (AW-123/label).
+     *
+     * @param string $send_to Conversion send_to string.
+     * @return bool
+     */
+    private function conv_gads_is_valid_send_to($send_to)
+    {
+      return (bool) preg_match('/^AW-\d+\/[A-Za-z0-9_-]+$/', $send_to);
+    }
+
+    /**
+     * Read a nested object/array property safely.
+     *
+     * @param mixed  $obj Source.
+     * @param string $key Property name.
+     * @return mixed
+     */
+    private function conv_gads_child_value($obj, $key)
+    {
+      if (is_object($obj) && isset($obj->$key)) {
+        return $obj->$key;
+      }
+      if (is_array($obj) && isset($obj[$key])) {
+        return $obj[$key];
+      }
+      return '';
+    }
+
+    /**
+     * List Google Ads accounts for the signed-in Google user.
+     */
+    public function list_googl_ads_account()
+    {
+      $nonce = isset($_POST['conversios_onboarding_nonce']) ? sanitize_text_field(wp_unslash($_POST['conversios_onboarding_nonce'])) : '';
+      if (!$nonce || !wp_verify_nonce($nonce, 'conversios_onboarding_nonce')) {
+        wp_send_json_error(array('message' => esc_html__('Admin security nonce is not verified.', 'enhanced-e-commerce-for-woocommerce-store')));
+      }
+      $customObj = new CustomApi();
+      $data = isset($_POST['tvc_data']) ? sanitize_text_field(wp_unslash($_POST['tvc_data'])) : '';
+      $tvc_data = json_decode(str_replace('&quot;', '"', $data), true);
+      if (!is_array($tvc_data)) {
+        $tvc_data = array();
+      }
+      $caller = 'list_googl_ads_account';
+      echo wp_json_encode($customObj->getGoogleAdsAccountList($caller, $tvc_data));
+      wp_die();
+    }
+
+    /**
+     * Build conversion send_to map from middleware conversion list.
+     *
+     * @param object $response MW response.
+     * @return array
+     */
+    private function conv_gads_parse_conversion_list($response)
+    {
+      $TVC_Admin_Helper = new TVC_Admin_Helper();
+      $data_list = array();
+      if (isset($response->data) && is_object($response->data) && isset($response->data->data) && is_array($response->data->data)) {
+        $data_list = $response->data->data;
+      } elseif (isset($response->data) && is_array($response->data)) {
+        $data_list = $response->data;
+      }
+      $conversion_label = array();
+      foreach ($data_list as $value) {
+        if (!is_object($value) && !is_array($value)) {
+          continue;
+        }
+        $value_id = $this->conv_gads_child_value($value, 'id');
+        $tag_snippets = $this->conv_gads_child_value($value, 'tagSnippets');
+        if ($tag_snippets === '' ) {
+          $tag_snippets = $this->conv_gads_child_value($value, 'tag_snippets');
+        }
+        $label_check = $TVC_Admin_Helper->get_conversion_label($tag_snippets);
+        if ($label_check === '' || $label_check === null) {
+          $label_check = $TVC_Admin_Helper->get_conversion_label(wp_json_encode($value));
+        }
+        if ($label_check !== '' && $label_check !== null && $this->conv_gads_is_valid_send_to($label_check)) {
+          $conversion_label[$value_id] = $label_check;
+        }
+      }
+      return $conversion_label;
+    }
+
+    /**
+     * Fetch Google Ads conversion actions (legacy list).
+     */
+    public function conv_get_conversion_list_gads()
+    {
+      $nonce = isset($_POST['TVCNonce']) ? sanitize_text_field(wp_unslash($_POST['TVCNonce'])) : '';
+      if (!$nonce || !wp_verify_nonce($nonce, 'con_get_conversion_list-nonce')) {
+        wp_die(0);
+      }
+      $current_customer_id = isset($_POST['gads_id']) ? sanitize_text_field(wp_unslash($_POST['gads_id'])) : '';
+      $conversion_category = isset($_POST['conversionCategory']) ? sanitize_text_field(wp_unslash($_POST['conversionCategory'])) : '';
+      $type = isset($_POST['type']) ? sanitize_text_field(wp_unslash($_POST['type'])) : '';
+      if ($current_customer_id === '' || !in_array($conversion_category, $this->conv_gads_allowed_categories(), true)) {
+        wp_die(0);
+      }
+      $customObj = new CustomApi();
+      $response = $customObj->get_conversion_list($current_customer_id, $conversion_category, $type);
+      if (is_object($response) && property_exists($response, 'error') && $response->error === false) {
+        $conversion_label = $this->conv_gads_parse_conversion_list($response);
+        if (!empty($conversion_label)) {
+          echo wp_json_encode(array_values($conversion_label));
+          exit;
+        }
+      }
+      wp_die(0);
+    }
+
+    /**
+     * Fetch Google Ads conversion actions keyed by conversion id.
+     */
+    public function conv_get_conversion_list_gads_bycat()
+    {
+      $nonce = isset($_POST['TVCNonce']) ? sanitize_text_field(wp_unslash($_POST['TVCNonce'])) : '';
+      if (!$nonce || !wp_verify_nonce($nonce, 'con_get_conversion_list-nonce')) {
+        wp_die(0);
+      }
+      $current_customer_id = isset($_POST['gads_id']) ? sanitize_text_field(wp_unslash($_POST['gads_id'])) : '';
+      $conversion_category = isset($_POST['conversionCategory']) ? sanitize_text_field(wp_unslash($_POST['conversionCategory'])) : '';
+      $type = isset($_POST['type']) ? sanitize_text_field(wp_unslash($_POST['type'])) : '';
+      $mcc_id = isset($_POST['mcc_id']) ? sanitize_text_field(wp_unslash($_POST['mcc_id'])) : '';
+      if ($current_customer_id === '' || !in_array($conversion_category, $this->conv_gads_allowed_categories(), true)) {
+        wp_die(0);
+      }
+      $customObj = new CustomApi();
+      $response = $customObj->get_conversion_list($current_customer_id, $conversion_category, $type, $mcc_id);
+      if (is_object($response) && property_exists($response, 'error') && $response->error === false) {
+        $conversion_label = $this->conv_gads_parse_conversion_list($response);
+        if (!empty($conversion_label)) {
+          echo wp_json_encode($conversion_label);
+          exit;
+        }
+      }
+      wp_die(0);
+    }
+
+    /**
+     * Create a Google Ads conversion action via middleware.
+     */
+    public function conv_create_gads_conversion()
+    {
+      $nonce = isset($_POST['TVCNonce']) ? sanitize_text_field(wp_unslash($_POST['TVCNonce'])) : '';
+      if (!$nonce || !wp_verify_nonce($nonce, 'con_get_conversion_list-nonce')) {
+        wp_die(0);
+      }
+      $current_customer_id = isset($_POST['gads_id']) ? sanitize_text_field(wp_unslash($_POST['gads_id'])) : '';
+      $conversion_category = isset($_POST['conversionCategory']) ? sanitize_text_field(wp_unslash($_POST['conversionCategory'])) : '';
+      $conversion_name = isset($_POST['conversionName']) ? sanitize_text_field(wp_unslash($_POST['conversionName'])) : '';
+      $type = isset($_POST['type']) ? sanitize_text_field(wp_unslash($_POST['type'])) : '';
+      $mcc_id = isset($_POST['mcc_id']) ? sanitize_text_field(wp_unslash($_POST['mcc_id'])) : '';
+      if ($current_customer_id === '' || $conversion_name === '' || !in_array($conversion_category, $this->conv_gads_allowed_categories(), true)) {
+        wp_die(0);
+      }
+      $customObj = new CustomApi();
+      $response = $customObj->conv_create_gads_conversion($current_customer_id, $conversion_name, $mcc_id, $conversion_category, $type);
+      echo wp_json_encode($response);
+      wp_die();
+    }
+
+    /**
+     * Save or clear Google Ads conversion mappings used by begin_datalayer.
+     */
+    public function conv_save_gads_conversion()
+    {
+      $nonce = isset($_POST['CONVNonce']) ? sanitize_text_field(wp_unslash($_POST['CONVNonce'])) : '';
+      if (!$nonce || !wp_verify_nonce($nonce, 'conv_save_gads_conversion-nonce')) {
+        die('Security nonce not matched');
+      }
+      $ee_options = maybe_unserialize(get_option('ee_options'));
+      if (!is_array($ee_options)) {
+        $ee_options = array();
+      }
+      if (isset($_POST['cleargadsconversions']) && sanitize_text_field(wp_unslash($_POST['cleargadsconversions'])) === 'yes') {
+        unset($ee_options['gads_conversions']);
+        update_option('ee_options', serialize($ee_options));
+        update_option('google_ads_conversion_tracking', '0');
+        update_option('ga_EC', '0');
+        update_option('ee_conversio_send_to', '');
+      } else {
+        $category = isset($_POST['conversion_category']) ? sanitize_text_field(wp_unslash($_POST['conversion_category'])) : '';
+        $action_val = isset($_POST['conversion_action']) ? sanitize_text_field(wp_unslash($_POST['conversion_action'])) : '';
+        if (!in_array($category, $this->conv_gads_allowed_categories(), true) || !$this->conv_gads_is_valid_send_to($action_val)) {
+          wp_send_json_error(
+            array(
+              'message' => esc_html__('Use a Google Ads send_to value like AW-123456789/AbCdEfGhIjk — not the conversion name.', 'enhanced-e-commerce-for-woocommerce-store'),
+            )
+          );
+        }
+        $map = array();
+        if (isset($ee_options['gads_conversions']) && is_array($ee_options['gads_conversions'])) {
+          $map = $ee_options['gads_conversions'];
+        }
+        $map[$category] = $action_val;
+        $ee_options['gads_conversions'] = $map;
+        update_option('ee_options', serialize($ee_options));
+        if ($category === 'PURCHASE') {
+          update_option('google_ads_conversion_tracking', '1');
+          update_option('ga_EC', '1');
+          update_option('ee_conversio_send_to', $action_val);
+        }
+      }
+      $TVC_Admin_Helper = new TVC_Admin_Helper();
+      $TVC_Admin_Helper->update_app_status('conv_save_gads_conversion');
+      die('1');
     }
 
     public function tvc_call_site_verified()

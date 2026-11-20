@@ -63,7 +63,17 @@ $connect_url = $TVC_Admin_Helper->get_custom_connect_url_subpage(admin_url() . '
             <!-- Google Analytics 4 -->
             <?php
             $ga4_analytic_account_id = (isset($googleDetail->ga4_analytic_account_id) && $googleDetail->ga4_analytic_account_id != "") ? $googleDetail->ga4_analytic_account_id : "";
+            if ($ga4_analytic_account_id === '' && !empty($ee_options['ga4_analytic_account_id'])) {
+                $ga4_analytic_account_id = $ee_options['ga4_analytic_account_id'];
+            }
             $measurement_id = (isset($googleDetail->measurement_id) && $googleDetail->measurement_id != "") ? $googleDetail->measurement_id : "";
+            if ($measurement_id === '') {
+                if (!empty($ee_options['gm_id'])) {
+                    $measurement_id = $ee_options['gm_id'];
+                } elseif (!empty($ee_options['measurement_id'])) {
+                    $measurement_id = $ee_options['measurement_id'];
+                }
+            }
             ?>
             <div id="analytics_box_GA4" class="py-1">
                 <style>
@@ -172,10 +182,10 @@ $connect_url = $TVC_Admin_Helper->get_custom_connect_url_subpage(admin_url() . '
                             data-placeholder="Select Measurement ID"
                             style="width: 100%"
                             <?php echo esc_html($is_sel_disable); ?>>
-                            <option value="">Select Measurement ID</option>
                             <?php if (!empty($measurement_id)) { ?>
-                                <option selected><?php echo esc_html($measurement_id); ?></option>
+                                <option value="<?php echo esc_attr($measurement_id); ?>" selected><?php echo esc_html($measurement_id); ?></option>
                             <?php } ?>
+                            <option value=""><?php esc_html_e('Select Measurement ID', 'enhanced-e-commerce-for-woocommerce-store'); ?></option>
                         </select>
                     </div>
                     <div class="col-2 d-flex align-items-end">
@@ -379,6 +389,8 @@ $connect_url = $TVC_Admin_Helper->get_custom_connect_url_subpage(admin_url() . '
     }
 
 
+    var convStoredGa4MeasurementId = <?php echo wp_json_encode($measurement_id); ?>;
+
     // get list properties dropdown options
     function list_analytics_web_properties(type, tvc_data, account_id, thisselid) {
         jQuery("#ga4_property_id").prop("disabled", true);
@@ -411,6 +423,9 @@ $connect_url = $TVC_Admin_Helper->get_custom_connect_url_subpage(admin_url() . '
                             });
                             jQuery('#ga4_property_id').append(streamOptions);
                             jQuery('#both_ga4_property_id').append(streamOptions);
+                            if (convStoredGa4MeasurementId) {
+                                jQuery('#ga4_property_id').val(convStoredGa4MeasurementId).trigger('change.select2');
+                            }
                         } else {
                             var streamOptions = '<option value="">No GA4 Property Found</option>';
                             jQuery('#ga4_property_id').append(streamOptions);
@@ -630,6 +645,15 @@ $connect_url = $TVC_Admin_Helper->get_custom_connect_url_subpage(admin_url() . '
             
             selected_vals["tracking_option"] = tracking_option;
             selected_vals["ga4_api_secret"] = jQuery("#ga4_api_secret").val();
+            if (jQuery("#google_ads_id").length && jQuery("#google_ads_id").val()) {
+                selected_vals["google_ads_id"] = jQuery("#google_ads_id").val();
+            }
+            if (jQuery("#remarketing_tags").length) {
+                selected_vals["remarketing_tags"] = jQuery("#remarketing_tags").is(":checked") ? "1" : "0";
+            }
+            if (jQuery("#dynamic_remarketing_tags").length) {
+                selected_vals["dynamic_remarketing_tags"] = jQuery("#dynamic_remarketing_tags").is(":checked") ? "1" : "0";
+            }
             selected_vals["conv_track_author"] = document.getElementById('conv_track_author').checked ? "1" : "0";
             selected_vals["conv_track_signin"] = document.getElementById('conv_track_signin').checked ? "1" : "0";
             selected_vals["conv_track_signup"] = document.getElementById('conv_track_signup').checked ? "1" : "0";

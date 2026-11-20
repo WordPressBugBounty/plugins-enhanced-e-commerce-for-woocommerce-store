@@ -43,6 +43,7 @@ class Con_Settings
     protected $net_revenue_setting;
     protected $msbing_conversion;
     protected $hotjar_pixel_id;
+    protected $openai_pixel_id;
     protected $crazyegg_pixel_id;
     protected $msclarity_pixel_id;
     protected $ga_excT;
@@ -56,6 +57,8 @@ class Con_Settings
     protected $google_ads_currency;
     protected $microsoft_ads_conversions;
     protected $gads_remarketing_id;
+    protected $remarketing_tags;
+    protected $dynamic_remarketing_tags;
 
     public function __construct()
     {
@@ -108,6 +111,8 @@ class Con_Settings
 
         /*pixels*/
         $this->gads_remarketing_id = sanitize_text_field($this->get_option('gads_remarketing_id'));
+        $this->remarketing_tags = sanitize_text_field((string) $this->get_option('remarketing_tags'));
+        $this->dynamic_remarketing_tags = sanitize_text_field((string) $this->get_option('dynamic_remarketing_tags'));
         $this->fb_pixel_id = sanitize_text_field($this->get_option('fb_pixel_id'));
         $this->microsoft_ads_pixel_id = sanitize_text_field($this->get_option('microsoft_ads_pixel_id'));
         $this->twitter_ads_pixel_id = sanitize_text_field($this->get_option('twitter_ads_pixel_id'));
@@ -138,6 +143,7 @@ class Con_Settings
         //New pixels
         $this->msbing_conversion = sanitize_text_field($this->get_option('msbing_conversion'));
         $this->hotjar_pixel_id = sanitize_text_field($this->get_option('hotjar_pixel_id'));
+        $this->openai_pixel_id = sanitize_text_field($this->get_option('openai_pixel_id'));
         $this->crazyegg_pixel_id = sanitize_text_field($this->get_option('crazyegg_pixel_id'));
         $this->msclarity_pixel_id = sanitize_text_field($this->get_option('msclarity_pixel_id'));
     }

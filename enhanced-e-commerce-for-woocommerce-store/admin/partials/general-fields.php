@@ -25,24 +25,28 @@ $get_ee_options_data = $TVC_Admin_Helper->get_ee_options_data();
 $tvc_data = $TVC_Admin_Helper->get_store_data();
 $subscriptionId = $ee_options['subscription_id'] ?? '';
 
-// Check if redirected from OAuth authorization and update tokens/emails
+// Check if redirected from OAuth authorization and persist emails before UI reads them.
 if (isset($_GET['subscription_id']) && sanitize_text_field(wp_unslash($_GET['subscription_id']))) {
     $subscriptionId = sanitize_text_field(wp_unslash($_GET['subscription_id']));
-    
+
     if (isset($_GET['g_mail']) && sanitize_email(wp_unslash($_GET['g_mail']))) {
-        $tvc_data['g_mail'] = sanitize_email(wp_unslash($_GET['g_mail']));
+        $oauth_g_mail = sanitize_email(wp_unslash($_GET['g_mail']));
+        update_option('ee_customer_gmail', $oauth_g_mail);
+        $tvc_data['g_mail'] = $oauth_g_mail;
         $ee_additional_data['ee_last_login'] = sanitize_text_field(current_time('timestamp'));
         $TVC_Admin_Helper->set_ee_additional_data($ee_additional_data);
     }
-    
+
     if (isset($_GET['microsoft_mail']) && sanitize_email(wp_unslash($_GET['microsoft_mail']))) {
-        $tvc_data['microsoft_mail'] = sanitize_email(wp_unslash($_GET['microsoft_mail']));
+        $oauth_ms_mail = sanitize_email(wp_unslash($_GET['microsoft_mail']));
+        update_option('ee_customer_msmail', $oauth_ms_mail);
+        $tvc_data['microsoft_mail'] = $oauth_ms_mail;
         $ee_additional_data['ee_last_login'] = sanitize_text_field(current_time('timestamp'));
         $TVC_Admin_Helper->set_ee_additional_data($ee_additional_data);
     }
 }
 
-// Google & Microsoft Emails Setup
+// Google & Microsoft Emails Setup (stored option, which now matches OAuth redirect when present)
 $tvc_data['g_mail'] = sanitize_email(get_option('ee_customer_gmail') ?: ($tvc_data['g_mail'] ?? ''));
 $tvc_data['microsoft_mail'] = sanitize_email(get_option('ee_customer_msmail') ?: ($tvc_data['microsoft_mail'] ?? ''));
 
@@ -84,6 +88,10 @@ $pixel_settings_arr = array(
         "logo" => "/admin/images/logos/conv_bing_logo.png",
         "title" => "Microsoft Ads",
     ),
+    "openaisettings" => array(
+        "logo" => "/admin/images/logos/conv_openai_logo.png",
+        "title" => "OpenAI / ChatGPT",
+    ),
     "tiktoksettings" => array(
         "logo" => "/admin/images/logos/conv_tiktok_logo.png",
         "title" => "TikTok",
@@ -120,9 +128,10 @@ $pixel_settings_arr = array(
 
 // Connection Status Dots Calculations
 $connection_status = array(
-    'gasettings'        => !empty($googleDetail->measurement_id) || !empty($data['gm_id']) || !empty($data['gads_remarketing_id']),
+    'gasettings'        => !empty($googleDetail->measurement_id) || !empty($data['gm_id']) || !empty($data['gads_remarketing_id']) || !empty($data['google_ads_id']) || !empty($data['gads_conversions']),
     'fbsettings'        => !empty($data['fb_pixel_id']),
     'bingsettings'      => !empty($data['microsoft_ads_pixel_id']),
+    'openaisettings'    => !empty($data['openai_pixel_id']),
     'tiktoksettings'    => !empty($data['tiKtok_ads_pixel_id']),
     'snapchatsettings'  => !empty($data['snapchat_ads_pixel_id']),
     'pintrestsettings'  => !empty($data['pinterest_ads_pixel_id']),
@@ -363,7 +372,7 @@ function convSaveActivePanel() {
     }
 }
 
-// Direct AJAX save for simple pixel tabs (TikTok, FB, Snapchat, Pinterest, Twitter, LinkedIn, Clarity, Hotjar, Crazy Egg)
+// Direct AJAX save for simple pixel tabs (TikTok, FB, Snapchat, Pinterest, Twitter, LinkedIn, Clarity, Hotjar, OpenAI, Crazy Egg)
 function convSaveSimplePixel() {
     conv_change_loadingbar("show");
     change_top_button_state("disable");
