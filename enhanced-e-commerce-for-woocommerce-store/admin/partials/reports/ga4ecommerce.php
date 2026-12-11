@@ -1,5 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
+$TVC_Admin_Helper = new TVC_Admin_Helper();
+$conv_ecom_pricing_url = $TVC_Admin_Helper->get_conv_pricing_url( 'pixel_pro', 'ecom_report_banner', 'upgrade', 'woo_aiofree_plugin', array( 'plugin_name' => 'aio' ) );
 ?>
 
 <script>
@@ -46,8 +48,8 @@ if (!defined('ABSPATH')) exit; // Exit if accessed directly
     </div>
 
     <!-- Right: CTA -->
-    <a href="https://www.conversios.io/pricing/?plugin_name=aio&utm_source=woo_aiofree_plugin&utm_medium=ecom_report_banner&utm_campaign=upgrade"
-       target="_blank"
+    <a href="<?php echo esc_url( $conv_ecom_pricing_url ); ?>"
+       target="_blank" rel="noopener noreferrer"
         style="
             display: flex; align-items: center; align-self: center; gap: 7px;
             background: #f59e0b; color: #1e293b;

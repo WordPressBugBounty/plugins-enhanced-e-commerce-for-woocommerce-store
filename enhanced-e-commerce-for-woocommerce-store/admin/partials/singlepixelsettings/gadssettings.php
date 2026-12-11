@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-$upgrade_link = 'https://www.conversios.io/pricing/?utm_source=woo_aiofree_plugin&utm_medium=gads_card&utm_campaign=pixel_setting';
+$upgrade_link = $TVC_Admin_Helper->get_conv_pricing_url( 'pixel_pro', 'gads_card', 'pixel_setting' );
 $cust_g_email = (isset($tvc_data['g_mail']) && !empty($subscriptionId)) ? esc_attr($tvc_data['g_mail']) : '';
 $google_ads_id = '';
 if (isset($googleDetail->google_ads_id) && $googleDetail->google_ads_id !== '') {

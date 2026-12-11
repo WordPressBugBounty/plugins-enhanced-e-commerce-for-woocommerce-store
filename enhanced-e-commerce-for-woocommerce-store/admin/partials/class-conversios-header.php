@@ -436,7 +436,7 @@ if (class_exists('Conversios_Header') === FALSE) {
                         </div>
                         <div style="display: flex; gap: 12px; align-items: center; flex-shrink: 0;">
                             <a href="<?php echo esc_url(admin_url('admin.php?page=conversios-purchase-tracking')); ?>" style="color: #a16207; font-size: 13px; font-weight: 600; text-decoration: underline; white-space: nowrap;">View Lost Data</a>
-                            <a href="<?php echo esc_url('https://www.conversios.io/pricing/?utm_source=woo_aiofree_plugin&utm_medium=oretopbanner&utm_campaign=upgrade&plugin_name=aio'); ?>" target="_blank" class="button button-small" style="background: #eab308; border-color: #ca8a04; color: #fff; font-size: 13px; font-weight: 600; text-shadow: none; box-shadow: 0 1px 2px rgba(202, 138, 4, 0.2); white-space: nowrap;">Recover Revenue &rarr;</a>
+                            <a href="<?php echo esc_url( $this->get_conv_pricing_url( 'sst', 'oretopbanner', 'upgrade', 'woo_aiofree_plugin', array( 'plugin_name' => 'aio' ) ) ); ?>" target="_blank" rel="noopener noreferrer" class="button button-small" style="background: #eab308; border-color: #ca8a04; color: #fff; font-size: 13px; font-weight: 600; text-shadow: none; box-shadow: 0 1px 2px rgba(202, 138, 4, 0.2); white-space: nowrap;">Recover Revenue &rarr;</a>
                         </div>
                     </div>
                     <?php 

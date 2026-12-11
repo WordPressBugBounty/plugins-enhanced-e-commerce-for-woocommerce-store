@@ -96,6 +96,7 @@ if (!class_exists('Conv_Purchase_Tracking_Settings')) {
                 ? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' )
                 : '$';
             $connect_url = $TVC_Admin_Helper->get_custom_connect_url_subpage(admin_url() . 'admin.php?page=conversios-purchase-tracking', "ptsettings");
+            $conv_ore_pricing_url = $TVC_Admin_Helper->get_conv_pricing_url( 'sst', 'orepage', 'upgrade' );
             ?>
             <style>
             :root {
@@ -514,6 +515,16 @@ if (!class_exists('Conv_Purchase_Tracking_Settings')) {
             .daterangepicker th, .daterangepicker td { padding: 4px; border-radius: 4px; min-width: 32px; height: 32px; line-height: 24px; }
         </style>
 
+            <?php if ( ! $is_pro ) : ?>
+                <?php
+                $conv_nudge_title     = __( 'Order Recovery Engine (server-side tracking)', 'enhanced-e-commerce-for-woocommerce-store' );
+                $conv_nudge_body      = __( 'Recover missed purchase events to GA4, Meta CAPI, and Google Ads when browsers block client-side pixels.', 'enhanced-e-commerce-for-woocommerce-store' );
+                $conv_nudge_cta_url   = $conv_ore_pricing_url;
+                $conv_nudge_cta_label  = __( 'Upgrade to SST', 'enhanced-e-commerce-for-woocommerce-store' );
+                $conv_nudge_wrap_class = 'conv-free-upgrade-nudge--ore-wrap';
+                require ENHANCAD_PLUGIN_DIR . 'admin/partials/conv-upgrade-nudge-banner.php';
+                ?>
+            <?php endif; ?>
             <div class="conv_ore_set_container" id="conv_ore_root">
                 
                 <div id="conv_ore_toast" class="conv_ore_toast">Ecosystem Synchronized.</div>
@@ -583,7 +594,7 @@ When major tracking parameters are destroyed natively by the user's browser, the
                                         <p id="conv_ore_missed_desc" style="margin: 0; color: #b91c1c; font-size: 13px;"></p>
                                     </div>
                                 </div>
-                                <a href="<?php echo esc_url('https://www.conversios.io/pricing/?utm_source=woo_aiofree_plugin&utm_medium=orepage&utm_campaign=upgrade'); ?>" target="_blank" class="button" style="background: #16a34a; border-color: #15803d; color: #fff; font-weight: 700; text-shadow: none; font-size: 14px; padding: 4px 16px; height: 38px; line-height: 28px; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.3); transition: all 0.2s; white-space: nowrap;">Unlock Order Recovery Engine Now &rarr;</a>
+                                <a href="<?php echo esc_url( $conv_ore_pricing_url ); ?>" target="_blank" rel="noopener noreferrer" class="button" style="background: #16a34a; border-color: #15803d; color: #fff; font-weight: 700; text-shadow: none; font-size: 14px; padding: 4px 16px; height: 38px; line-height: 28px; border-radius: 6px; box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.3); transition: all 0.2s; white-space: nowrap;">Unlock Order Recovery Engine Now &rarr;</a>
                             </div>
 
                             <!-- Order Details Table (DataTables SSP) -->

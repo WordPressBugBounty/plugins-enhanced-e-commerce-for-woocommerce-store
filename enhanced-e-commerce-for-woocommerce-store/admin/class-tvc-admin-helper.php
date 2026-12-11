@@ -489,7 +489,7 @@ class TVC_Admin_Helper
     if (!empty($this->connect_url)) {
       return $this->connect_url;
     } else {
-      $this->connect_url = "https://" . TVC_AUTH_CONNECT_URL . "/config_prod/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/config_prod/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;store_id=" . $store_id . "&amp;confirm_url=" . admin_url() . "&amp;timezone=" . $this->get_time_zone();
+      $this->connect_url = "https://" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;store_id=" . $store_id . "&amp;confirm_url=" . admin_url() . "&amp;timezone=" . $this->get_time_zone();
       return $this->connect_url;
     }
   }
@@ -500,7 +500,7 @@ class TVC_Admin_Helper
     if ($confirm_url == "") {
       $confirm_url = admin_url();
     }
-    $this->connect_url = "https://" . TVC_AUTH_CONNECT_URL . "/config_prod/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/config_prod/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;store_id=" . $store_id . "&amp;confirm_url=" . $confirm_url . "&amp;timezone=" . $this->get_time_zone();
+    $this->connect_url = "https://" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;store_id=" . $store_id . "&amp;confirm_url=" . $confirm_url . "&amp;timezone=" . $this->get_time_zone();
     return $this->connect_url;
   }
 
@@ -511,7 +511,7 @@ class TVC_Admin_Helper
     if ($confirm_url == "") {
       $confirm_url = admin_url();
     }
-    $this->connect_url = "https://" . TVC_AUTH_CONNECT_URL . "/config_prod/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/config_prod/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;store_id=" . $store_id . "&amp;confirm_url=" . $confirm_url . "&amp;timezone=" . $this->get_time_zone();
+    $this->connect_url = "https://" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;store_id=" . $store_id . "&amp;confirm_url=" . $confirm_url . "&amp;timezone=" . $this->get_time_zone();
     return $this->connect_url;
   }
 
@@ -527,7 +527,7 @@ class TVC_Admin_Helper
         $confirm_url = admin_url();
       }
 
-      $this->connect_url = "https://" . TVC_AUTH_CONNECT_URL . "/config_prod/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/config_prod/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;store_id=" . $store_id . "&amp;confirm_url=" . $confirm_url . "&amp;subpage=" . $subpage . "&amp;timezone=" . $this->get_time_zone();
+      $this->connect_url = "https://" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;store_id=" . $store_id . "&amp;confirm_url=" . $confirm_url . "&amp;subpage=" . $subpage . "&amp;timezone=" . $this->get_time_zone();
       return $this->connect_url;
     }
   }
@@ -1161,6 +1161,33 @@ class TVC_Admin_Helper
     return "https://www.conversios.io/pricing/";
   }
 
+  /**
+   * conversios.io pricing URL with per-screen UTMs (preserve each screen's utm_source).
+   *
+   * @param string $product_context pixel_pro, capi_pro, or sst (validates intent only).
+   * @param string $utm_medium      utm_medium for this screen.
+   * @param string $utm_campaign    utm_campaign for this screen.
+   * @param string $utm_source      utm_source for this screen (do not override legacy values).
+   * @param array  $extra_query     Optional query args (e.g. plugin_name => aio).
+   * @return string Escaped pricing URL, or empty if context is unknown.
+   */
+  public function get_conv_pricing_url($product_context, $utm_medium = '', $utm_campaign = '', $utm_source = 'woo_aiofree_plugin', $extra_query = array())
+  {
+    $allowed = array('pixel_pro', 'capi_pro', 'sst');
+    if (!in_array($product_context, $allowed, true)) {
+      return '';
+    }
+    $args = array_merge(
+      array(
+        'utm_source'   => $utm_source,
+        'utm_medium'   => $utm_medium,
+        'utm_campaign' => $utm_campaign,
+      ),
+      is_array($extra_query) ? $extra_query : array()
+    );
+    return esc_url(add_query_arg($args, 'https://www.conversios.io/pricing/'));
+  }
+
   public function get_conversios_site_url()
   {
     return "https://conversios.io/";
@@ -1180,6 +1207,14 @@ class TVC_Admin_Helper
   /*
    * get user plan id
    */
+  /**
+   * Whether the store is on the free plan (plan_id 1).
+   */
+  public function is_free_plan()
+  {
+    return (int) $this->get_plan_id() === 1;
+  }
+
   public function get_plan_id()
   {
     if (!empty($this->plan_id)) {
@@ -1510,7 +1545,7 @@ class TVC_Admin_Helper
   public function get_custom_connect_url_superfeed($confirm_url = "", $subpage = "")
   {
     $feedType = "superfeed";
-    $connect_sf_url = "https://" . TVC_AUTH_CONNECT_URL . "/config_prod/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/config_prod/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;confirm_url=" . $confirm_url . "&amp;subpage=" . $subpage . "&amp;timezone=" . $this->get_time_zone() . "&amp;feedType=" . $feedType;
+    $connect_sf_url = "https://" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ga_rdr_gmc.php?return_url=" . TVC_AUTH_CONNECT_URL . "/" . TVC_AUTH_CONFIG_PATH . "/ads-analytics-form.php?domain=" . $this->get_connect_actual_link() . "&amp;country=" . $this->get_woo_country() . "&amp;user_currency=" . $this->get_woo_currency() . "&amp;subscription_id=" . $this->get_subscriptionId() . "&amp;confirm_url=" . $confirm_url . "&amp;subpage=" . $subpage . "&amp;timezone=" . $this->get_time_zone() . "&amp;feedType=" . $feedType;
     return $connect_sf_url;
   }
 

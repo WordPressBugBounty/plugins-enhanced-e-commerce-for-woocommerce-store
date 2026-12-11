@@ -1,0 +1,116 @@
+/* Free-plan upgrade nudge banner — scoped, works on ORE + pixel + reports */
+.conv-free-upgrade-nudge {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 16px 20px;
+	background: linear-gradient(135deg, #e8f0fe 0%, #dbeafe 100%);
+	border-radius: 12px;
+	padding: 20px 24px;
+	margin: 0 0 20px;
+	border: 1px solid #c7d7fe;
+	box-shadow: 0 2px 12px rgba(46, 111, 242, 0.12);
+}
+
+.conv-free-upgrade-nudge--ore-wrap {
+	padding: 0 24px;
+	margin-top: 8px;
+}
+
+.conv-free-upgrade-nudge__main {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 16px;
+	flex: 1 1 280px;
+	min-width: 0;
+}
+
+.conv-free-upgrade-nudge__icon {
+	width: 48px;
+	height: 48px;
+	flex: 0 0 48px;
+	background: #2e6ff2;
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+
+.conv-free-upgrade-nudge__icon .dashicons {
+	font-size: 24px;
+	width: 24px;
+	height: 24px;
+	color: #fff;
+}
+
+.conv-free-upgrade-nudge__text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.conv-free-upgrade-nudge__title {
+	font-size: 15px;
+	font-weight: 700;
+	color: #1e293b;
+	margin: 0 0 6px;
+	line-height: 1.35;
+}
+
+.conv-free-upgrade-nudge__body {
+	font-size: 13px;
+	color: #475569;
+	margin: 0;
+	line-height: 1.5;
+}
+
+.conv-free-upgrade-nudge__cta {
+	flex: 0 0 auto;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	background: #2e6ff2 !important;
+	color: #fff !important;
+	font-weight: 700;
+	font-size: 14px;
+	line-height: 1.2;
+	padding: 11px 22px !important;
+	border-radius: 8px;
+	text-decoration: none !important;
+	white-space: nowrap;
+	box-shadow: 0 4px 12px rgba(46, 111, 242, 0.35);
+	border: none;
+	cursor: pointer;
+}
+
+.conv-free-upgrade-nudge__cta:hover,
+.conv-free-upgrade-nudge__cta:focus {
+	background: #1d5ed9 !important;
+	color: #fff !important;
+	text-decoration: none !important;
+}
+
+.conv-free-upgrade-nudge__cta .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	color: #fff;
+}
+
+@media (max-width: 782px) {
+	.conv-free-upgrade-nudge {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.conv-free-upgrade-nudge__cta {
+		width: 100%;
+		text-align: center;
+	}
+}

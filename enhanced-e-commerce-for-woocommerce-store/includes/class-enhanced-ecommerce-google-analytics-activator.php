@@ -73,11 +73,20 @@ class Enhanced_Ecommerce_Google_Analytics_Activator
             $request = wp_remote_post(esc_url_raw($url), $args);
             $updatetoken_response = json_decode(wp_remote_retrieve_body($request));
 
+            $first_api_error = '';
+            if (isset($updatetoken_response->errors)) {
+                $errors = $updatetoken_response->errors;
+                if (is_array($errors) && isset($errors[0]) && is_string($errors[0])) {
+                    $first_api_error = $errors[0];
+                } elseif (is_object($errors)) {
+                    $error_list = (array) $errors;
+                    $first_api_error = $error_list ? (string) reset($error_list) : '';
+                }
+            }
             if (
                 isset($updatetoken_response->error) &&
                 $updatetoken_response->error == 1 &&
-                isset($updatetoken_response->errors[0]) &&
-                $updatetoken_response->errors[0] === 'This domain is blocked'
+                $first_api_error === 'This domain is blocked'
             ) {
                 update_option('conv_localhost_error', true);
             } else {

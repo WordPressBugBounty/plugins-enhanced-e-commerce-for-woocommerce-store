@@ -148,9 +148,21 @@ foreach ($connection_status as $key => $status) {
         $active_count++;
     }
 }
+$conv_show_onboarding_nudge = $TVC_Admin_Helper->is_free_plan();
 ?>
 
-<div class="conv-settings-page d-flex mt-4">
+<div class="conv-pixel-dashboard-wrap mt-4 w-100">
+    <?php
+    if ( $conv_show_onboarding_nudge ) {
+        $conv_nudge_title    = __( 'You\'re on the free plan — unlock Pro when you\'re ready', 'enhanced-e-commerce-for-woocommerce-store' );
+        $conv_nudge_body     = __( 'Connect your channels below on the free plan. Upgrade to CAPI Pro for Meta, TikTok, and Snapchat Conversion APIs, advanced analytics reports, and unlimited product feed sync.', 'enhanced-e-commerce-for-woocommerce-store' );
+        $conv_nudge_cta_url  = $TVC_Admin_Helper->get_conv_pricing_url( 'capi_pro', 'onboarding_nudge', 'upgrade' );
+        $conv_nudge_cta_label = __( 'See CAPI Pro plans', 'enhanced-e-commerce-for-woocommerce-store' );
+        $conv_nudge_wrap_class = 'conv-pixel-dashboard-wrap px-3';
+        require ENHANCAD_PLUGIN_DIR . 'admin/partials/conv-upgrade-nudge-banner.php';
+    }
+    ?>
+<div class="conv-settings-page d-flex w-100">
     <!-- LEFT SIDEBAR (Flat Brand-Logo List Layout, No Accordions) -->
     <div class="conv-settings-sidebar">
         <div class="conv-settings-sidebar__brand p-4 conv-border-bottom d-flex align-items-center">
@@ -238,6 +250,7 @@ foreach ($connection_status as $key => $status) {
             <?php endforeach; ?>
         </div>
     </div>
+</div>
 </div>
 
 <div class="conv-plugin-policy-footer conv-mt-4 conv-p-3 conv-border conv-rounded conv-bg-white d-flex justify-content-center">

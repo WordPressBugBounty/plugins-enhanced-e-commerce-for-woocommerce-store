@@ -66,6 +66,19 @@ if (isset($_GET['subscription_id']) && isset($_GET['g_mail'])) {
 </style>
 <div id="conv-report-main-div" class="container-fluid conv_report_mainbox p-4">
 
+    <?php
+    $conv_admin_page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+    $conv_reports_pages = array( 'conversios', 'conversios-analytics-reports' );
+    if ( in_array( $conv_admin_page, $conv_reports_pages, true ) && $TVC_Admin_Helper->is_free_plan() ) {
+        $conv_nudge_title    = __( 'Grow faster with Conversios Pro', 'enhanced-e-commerce-for-woocommerce-store' );
+        $conv_nudge_body     = __( 'Unlock custom date ranges, GA4 ecommerce and Google Ads reports, Meta campaign reports, and higher product feed sync limits with Pixel Pro.', 'enhanced-e-commerce-for-woocommerce-store' );
+        $conv_nudge_cta_url  = $TVC_Admin_Helper->get_conv_pricing_url( 'pixel_pro', 'dashboard_home_nudge', 'upgrade' );
+        $conv_nudge_cta_label  = __( 'See Pixel Pro plans', 'enhanced-e-commerce-for-woocommerce-store' );
+        $conv_nudge_wrap_class = '';
+        require ENHANCAD_PLUGIN_DIR . 'admin/partials/conv-upgrade-nudge-banner.php';
+    }
+    ?>
+
     <div class="row">
         <!-- Header & Date Picker -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
@@ -573,7 +586,7 @@ if (isset($_GET['subscription_id']) && isset($_GET['g_mail'])) {
           </div>
           <!-- Buttons -->
           <div style="display:flex;gap:10px;">
-            <a href="https://www.conversios.io/pricing/?plugin_name=aio&utm_source=woo_aiofree_plugin&utm_medium=reports_nudge_modal&utm_campaign=upgrade_cta" target="_blank" class="btn" style="flex:1;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-weight:600;font-size:14px;border-radius:10px;padding:12px;">
+            <a href="<?php echo esc_url($TVC_Admin_Helper->get_conv_pricing_url('pixel_pro', 'reports_nudge_modal', 'upgrade_cta', 'woo_aiofree_plugin', array('plugin_name' => 'aio'))); ?>" target="_blank" class="btn" style="flex:1;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-weight:600;font-size:14px;border-radius:10px;padding:12px;">
               <?php esc_html_e("Upgrade to Pro", "enhanced-e-commerce-for-woocommerce-store"); ?>
             </a>
             <button type="button" class="btn" data-bs-dismiss="modal" style="flex:1;background:#f1f5f9;color:#334155;font-weight:600;font-size:14px;border-radius:10px;padding:12px;border:1px solid #e2e8f0;">

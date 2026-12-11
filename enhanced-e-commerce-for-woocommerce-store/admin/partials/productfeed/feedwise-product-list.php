@@ -12,6 +12,7 @@ add_filter('safe_style_css', function ($styles) {
     return $styles;
 });
 $TVC_Admin_Helper = new TVC_Admin_Helper();
+$conv_productsync_pricing_url = $TVC_Admin_Helper->get_conv_pricing_url( 'capi_pro', 'productsyncmodal', 'productsyncbuttonclick', 'freeplugin' );
 $TVC_Admin_Helper->need_auto_update_db();
 $TVC_Admin_DB_Helper = new TVC_Admin_DB_Helper();
 $TVCProductSyncHelper = new TVCProductSyncHelper();
@@ -686,8 +687,8 @@ $filters    = json_decode($result[0]['filters'], true);
                     <div style="display:flex; align-items:flex-start; gap:12px;">
                         <span class="dashicons dashicons-yes-alt" style="color:#22c55e; font-size:22px; width:22px; height:22px; flex-shrink:0; margin-top:1px;"></span>
                         <div>
-                            <div style="font-size:14px; font-weight:700; color:#1a1a1a; line-height:1.3;">Unlimited Product Sync</div>
-                            <div style="font-size:12px; color:#3b82f6; margin-top:3px; line-height:1.4;">Sync your entire catalogue — no limits, no caps.</div>
+                            <div style="font-size:14px; font-weight:700; color:#1a1a1a; line-height:1.3;">Product sync limits by plan</div>
+                            <div style="font-size:12px; color:#3b82f6; margin-top:3px; line-height:1.4;">Free: 100 products. Pixel Pro: 500 products. CAPI Pro and SST: unlimited.</div>
                         </div>
                     </div>
 
@@ -718,9 +719,9 @@ $filters    = json_decode($result[0]['filters'], true);
             <!-- Light blue footer with yellow CTA -->
             <div style="padding: 18px 24px; background: #eff6ff; border-top: 1px solid #dbeafe; display:flex; align-items:center; justify-content:space-between; gap:14px;">
                 <div style="font-size:12px; color:#475569; line-height:1.5; flex:1;">
-                    Get the benefit of unlimited product sync &amp; daily refresh with <strong>Conversios Pro</strong>.
+                    Upgrade to <strong>CAPI Pro</strong> for unlimited product sync and daily refresh (Pixel Pro supports up to 500 products).
                 </div>
-                <a href="https://www.conversios.io/pricing/?utm_source=woo_aiofree_plugin&utm_medium=feedwise_sync_nudge&utm_campaign=ProSyncNudge" target="_blank"
+                <a href="<?php echo esc_url($TVC_Admin_Helper->get_conv_pricing_url('capi_pro', 'feedwise_sync_nudge', 'ProSyncNudge')); ?>" target="_blank"
                    style="display:inline-block; background:#f59e0b; color:#1a1a1a; font-size:13px; font-weight:700; padding:10px 18px; border-radius:8px; text-decoration:none; white-space:nowrap; flex-shrink:0; box-shadow:0 2px 8px rgba(245,158,11,0.35);">
                     Upgrade to Pro &rarr;
                 </a>
@@ -2922,7 +2923,7 @@ $filters    = json_decode($result[0]['filters'], true);
                     if (typeof response.message !== "undefined" && response.message.indexOf('maximum') > -1 && response.message.indexOf('limit') > -1) {
                         //Your maximum limit to add product is over.
                         jQuery(".errorText").html('Warning: Data Limit Exceeded');
-                        jQuery("#conv_save_error_txt").html(response.message + ' <a href="https://www.conversios.io/checkout/?pid=wpAIO_PY1&utm_source=freeplugin&utm_medium=productsyncmodal&utm_campaign=productsyncbuttonclick" target="_blank"> Upgrade Your Plam</a>');
+                        jQuery("#conv_save_error_txt").html(response.message + ' <a href="<?php echo esc_url( $conv_productsync_pricing_url ); ?>" target="_blank" rel="noopener noreferrer"> <?php echo esc_js( __( 'Upgrade your plan', 'enhanced-e-commerce-for-woocommerce-store' ) ); ?></a>');
                     } else {
                         jQuery(".errorText").html('Error: Data Saving Failed');
                         jQuery("#conv_save_error_txt").html(response.message);

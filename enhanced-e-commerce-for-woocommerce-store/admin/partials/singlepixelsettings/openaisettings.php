@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$upgrade_link = 'https://www.conversios.io/pricing/?utm_source=woo_aiofree_plugin&utm_medium=openai_card&utm_campaign=pixel_setting';
+$upgrade_link = $TVC_Admin_Helper->get_conv_pricing_url( 'pixel_pro', 'openai_card', 'pixel_setting' );
 $openai_pixel_id = isset( $ee_options['openai_pixel_id'] ) ? $ee_options['openai_pixel_id'] : '';
 ?>
 <div class="conv-card p-4 rounded conv-shadow-sm">

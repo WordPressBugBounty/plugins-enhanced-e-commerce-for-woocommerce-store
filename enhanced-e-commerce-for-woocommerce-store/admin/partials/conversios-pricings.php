@@ -2,10 +2,10 @@
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
-$conv_utm_base   = 'utm_source=woo_aiofree_plugin&utm_medium=pricingpage&utm_campaign=upgrade';
-$conv_url_px_y   = 'https://www.conversios.io/checkout/?pid=wpAIO_SY1&' . $conv_utm_base;
-$conv_url_capi_y = 'https://www.conversios.io/checkout/?pid=wpAIO_PY1&' . $conv_utm_base;
-$conv_url_sst_y  = 'https://www.conversios.io/checkout/?pid=wpAIO_EY1&' . $conv_utm_base;
+$TVC_Admin_Helper = new TVC_Admin_Helper();
+$conv_url_px_y    = $TVC_Admin_Helper->get_conv_pricing_url( 'pixel_pro', 'pricingpage', 'upgrade' );
+$conv_url_capi_y  = $TVC_Admin_Helper->get_conv_pricing_url( 'capi_pro', 'pricingpage', 'upgrade' );
+$conv_url_sst_y   = $TVC_Admin_Helper->get_conv_pricing_url( 'sst', 'pricingpage', 'upgrade' );
 ?>
 
 <div class="wrap" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;">
