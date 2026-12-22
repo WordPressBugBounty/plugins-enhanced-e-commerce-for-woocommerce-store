@@ -86,10 +86,34 @@ if ($subscriptionId != "") {
     <div class="alert d-flex align-items-cente p-0">
         <div class="convpixsetting-inner-box">
             <span>
-                <?php echo esc_html($fb_mail);
+                <?php
+                $savedFbMail = isset($ee_options['facebook_setting']['fb_mail']) ? (string) $ee_options['facebook_setting']['fb_mail'] : '';
+                if ($fb_mail === '' && $savedFbMail !== '') {
+                    $fb_mail = $savedFbMail;
+                }
+                if ($fb_business_id !== '' || $fb_mail !== '') {
+                    echo esc_html($fb_mail);
+                }
                 $businessId = '';
-                $subId = isset($_GET['subscription_id']) ? sanitize_text_field(wp_unslash($_GET['subscription_id'])) : sanitize_text_field($subscriptionId);
-                $facebook_auth_url = TVC_API_CALL_URL_TEMP . '/auth/facebook?domain=' . esc_url_raw(get_site_url()) . '&app_id=' . $app_id . '&country=' . $country . '&user_currency=' . $woo_currency . '&subscription_id=' . $subId . '&confirm_url=' . admin_url() . $confirm_url . '&timezone=' . $timezone . '&scope=productFeed';
+                $storedSubId = sanitize_text_field($subscriptionId);
+                $getSubId = isset($_GET['subscription_id']) ? wp_unslash($_GET['subscription_id']) : null;
+                if ($getSubId !== null && is_scalar($getSubId) && ctype_digit((string) $getSubId)) {
+                    $subId = (string) absint($getSubId);
+                } elseif (ctype_digit((string) $storedSubId)) {
+                    $subId = (string) absint($storedSubId);
+                } else {
+                    $subId = '';
+                }
+                $facebook_auth_url = TVC_API_CALL_URL_TEMP . '/auth/facebook'
+                    . '?domain=' . rawurlencode(get_site_url())
+                    . '&app_id=' . rawurlencode((string) $app_id)
+                    . '&country=' . rawurlencode((string) $country)
+                    . '&user_currency=' . rawurlencode((string) $woo_currency)
+                    . '&subscription_id=' . rawurlencode((string) $subId)
+                    . '&confirm_url=' . rawurlencode(admin_url() . $confirm_url)
+                    . '&timezone=' . rawurlencode((string) $timezone)
+                    . '&scope=productFeed'
+                    . '&subpage=meta';
                 if (isset($_GET['subscription_id']) || $fb_business_id !== '') {
                     $data = array(
                         "customer_subscription_id" => esc_html($subId),
@@ -108,7 +132,7 @@ if ($subscriptionId != "") {
                 ?>
                 <span class="conv-link-blue ps-2 facebookLogin" id="facebookLogin">
                     <a onclick="window.open('<?php echo esc_url($facebook_auth_url); ?>','MyWindow','width=800,height=700,left=300, top=150'); return false;" href="#">
-                        <?php if (isset($ee_options['facebook_setting']['fb_business_id']) || isset($_GET['subscription_id'])) {
+                        <?php if ($fb_mail !== '' || $fb_business_id !== '') {
                             esc_html_e( 'Change', 'enhanced-e-commerce-for-woocommerce-store' );
                         } else {
                             echo '<button class="btn conv-blue-bg text-white"><img style="width:24px" src="' . esc_url(ENHANCAD_PLUGIN_URL . '/admin/images/logos/fb_channel_logo.png') . '" /> &nbsp;' . esc_html__( 'Sign In with Facebook', 'enhanced-e-commerce-for-woocommerce-store' ) . '</button>';
@@ -337,7 +361,7 @@ if (isset($googleDetail->tiktok_setting->tiktok_business_id) === TRUE && $google
     jQuery(function() {
         var tvc_data = "<?php echo esc_js(wp_json_encode($tvc_data)); ?>";
         var tvc_ajax_url = '<?php echo esc_url_raw(admin_url('admin-ajax.php')); ?>';
-        let subscription_id = "<?php echo esc_attr($subId); ?>";
+        let subscription_id = <?php echo wp_json_encode((string) $subId); ?>;
         let plan_id = "<?php echo esc_attr($plan_id); ?>";
         let app_id = "<?php echo esc_attr($app_id); ?>";
         let fb_business_id = "<?php echo esc_attr($fb_business_id); ?>";
@@ -389,7 +413,7 @@ if (isset($googleDetail->tiktok_setting->tiktok_business_id) === TRUE && $google
                     action: "conv_save_pixel_data",
                     pix_sav_nonce: "<?php echo esc_js(wp_create_nonce('pix_sav_nonce_val')); ?>",
                     conv_options_data: selected_vals,
-                    customer_subscription_id: "<?php echo esc_html($subId) ?>",
+                    customer_subscription_id: <?php echo wp_json_encode((string) $subId); ?>,
                     conv_options_type: ["eeoptions", "facebookmiddleware", "facebookcatalog"],
                 },
                 beforeSend: function() {
@@ -417,7 +441,7 @@ if (isset($googleDetail->tiktok_setting->tiktok_business_id) === TRUE && $google
         if (fb_business != '') {
             var data = {
                 action: "get_fb_catalog_data",
-                customer_subscription_id: <?php echo esc_html($subId) ?>,
+                customer_subscription_id: <?php echo wp_json_encode((string) $subId); ?>,
                 fb_business_id: fb_business,
                 fb_business_nonce: "<?php echo esc_js(wp_create_nonce('fb_business_nonce')); ?>"
             }
